@@ -1,6 +1,5 @@
 export type RootStackParamList = {
   Auth: undefined;
-
   Dashboard: {
     userId: string;
     fullName: string;
