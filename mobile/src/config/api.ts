@@ -10,4 +10,6 @@ export const ENDPOINTS = {
   health: `${API_URL}/api/health`,
   login: `${API_URL}/api/auth/login`,
   register: `${API_URL}/api/auth/register`,
+  logout: `${API_URL}/api/auth/logout`,
+  me: `${API_URL}/api/users/me`,
 };
