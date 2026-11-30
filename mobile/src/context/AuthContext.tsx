@@ -1,0 +1,125 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { getMe, login, logout } from '../api/auth';
+import { setAuthToken, setSessionEndedHandler } from '../api/client';
+import { clearToken, loadToken, saveToken } from '../storage/tokenStorage';
+import type { UserProfile } from '../types/auth';
+
+type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
+
+type AuthContextValue = {
+  status: AuthStatus;
+  user: UserProfile | null;
+  /** Logs in. With rememberMe the session survives closing the app. */
+  signIn: (email: string, password: string, rememberMe: boolean) => Promise<void>;
+  signOut: () => Promise<void>;
+  /** Reloads the profile from the backend (used after editing the profile). */
+  refreshUser: () => Promise<void>;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [status, setStatus] = useState<AuthStatus>('loading');
+  const [user, setUser] = useState<UserProfile | null>(null);
+
+  // Forget the session on this device
+  const endSession = useCallback(async () => {
+    setAuthToken(null);
+    setUser(null);
+    setStatus('signedOut');
+    try {
+      await clearToken();
+    } catch {
+      // nothing else we can do
+    }
+  }, []);
+
+  // If any request says the token is expired/revoked or the account is deactivated
+  useEffect(() => {
+    setSessionEndedHandler(() => {
+      endSession();
+    });
+    return () => setSessionEndedHandler(null);
+  }, [endSession]);
+
+  // On app start: if a token was remembered, check it is still valid
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      let saved: string | null = null;
+      try {
+        saved = await loadToken();
+      } catch {
+        saved = null;
+      }
+      if (!saved) {
+        if (!cancelled) setStatus('signedOut');
+        return;
+      }
+      setAuthToken(saved);
+      try {
+        const me = await getMe();
+        if (!cancelled) {
+          setUser(me);
+          setStatus('signedIn');
+        }
+      } catch {
+        // 401 is already handled by endSession. For other errors
+        // (e.g. backend not running) just show the login screen.
+        if (!cancelled) {
+          setAuthToken(null);
+          setStatus('signedOut');
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const signIn = useCallback(async (email: string, password: string, rememberMe: boolean) => {
+    const res = await login(email, password);
+    setAuthToken(res.accessToken);
+    try {
+      const me = await getMe();
+      if (rememberMe) {
+        await saveToken(res.accessToken);
+      } else {
+        await clearToken();
+      }
+      setUser(me);
+      setStatus('signedIn');
+    } catch (e) {
+      setAuthToken(null);
+      throw e;
+    }
+  }, []);
+
+  const signOut = useCallback(async () => {
+    try {
+      await logout(); // tells the backend to revoke this token
+    } catch {
+      // still log out locally if the server can't be reached
+    }
+    await endSession();
+  }, [endSession]);
+
+  const refreshUser = useCallback(async () => {
+    setUser(await getMe());
+  }, []);
+
+  const value = useMemo(
+    () => ({ status, user, signIn, signOut, refreshUser }),
+    [status, user, signIn, signOut, refreshUser]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used inside <AuthProvider>');
+  }
+  return ctx;
+}

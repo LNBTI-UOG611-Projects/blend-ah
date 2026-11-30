@@ -11,9 +11,11 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import { login, register } from '../api/auth';
+import { register } from '../api/auth';
+import { useAuth } from '../context/AuthContext';
 
 export default function AuthScreen() {
+  const { signIn } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -55,9 +57,8 @@ export default function AuthScreen() {
     try {
       const cleanEmail = email.trim().toLowerCase();
       if (isLogin) {
-        const user = await login(cleanEmail, password);
-        Alert.alert('Welcome back!', `Hi ${user.fullName} 👋`);
-        // Later: go to the Dashboard screen here
+        // On success App.tsx switches to the Home screen automatically
+        await signIn(cleanEmail, password, rememberMe);
       } else {
         await register(fullName.trim(), cleanEmail, password);
         Alert.alert('Account created', 'You can now log in.');
