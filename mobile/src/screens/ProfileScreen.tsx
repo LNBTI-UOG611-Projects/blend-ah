@@ -13,8 +13,9 @@ import {
   View,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
-import { updateProfile } from '../api/users';
+import { updateProfile, uploadProfilePhoto } from '../api/users';
 import Avatar from '../components/Avatar';
+import { pickProfilePhoto, PhotoSource } from '../utils/pickProfilePhoto';
 
 type Props = {
   onBack: () => void;
@@ -27,6 +28,7 @@ export default function ProfileScreen({ onBack }: Props) {
   const [fullName, setFullName] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
   // Android back button goes back to Home instead of closing the app
@@ -84,6 +86,54 @@ export default function ProfileScreen({ onBack }: Props) {
     }
   };
 
+  // ---- Profile photo from the phone ----
+
+  const uploadFrom = async (source: PhotoSource) => {
+    setError('');
+    try {
+      const uri = await pickProfilePhoto(source);
+      if (!uri) return; // cancelled
+      setUploading(true);
+      await uploadProfilePhoto(uri);
+      await refreshUser();
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removePhoto = async () => {
+    setError('');
+    setUploading(true);
+    try {
+      await updateProfile(user.fullName, null);
+      await refreshUser();
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const changePhoto = () => {
+    if (Platform.OS === 'web') {
+      uploadFrom('library'); // web has no camera option or action sheet
+      return;
+    }
+    const buttons: { text: string; style?: 'cancel' | 'destructive'; onPress?: () => void }[] = [
+      { text: 'Choose from gallery', onPress: () => uploadFrom('library') },
+      { text: 'Take a photo', onPress: () => uploadFrom('camera') },
+    ];
+    if (user.profileImageUrl) {
+      buttons.push({ text: 'Remove photo', style: 'destructive', onPress: removePhoto });
+    }
+    buttons.push({ text: 'Cancel', style: 'cancel' });
+    Alert.alert('Profile photo', undefined, buttons);
+  };
+
+  const busy = saving || uploading;
+
   const memberSince = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString(undefined, {
         year: 'numeric',
@@ -100,7 +150,7 @@ export default function ProfileScreen({ onBack }: Props) {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* Top bar */}
         <View style={styles.topBar}>
-          <TouchableOpacity onPress={onBack} disabled={saving} hitSlop={12}>
+          <TouchableOpacity onPress={onBack} disabled={busy} hitSlop={12}>
             <Text style={styles.backText}>‹ Back</Text>
           </TouchableOpacity>
           <Text style={styles.title}>My Profile</Text>
@@ -109,13 +159,25 @@ export default function ProfileScreen({ onBack }: Props) {
 
         {/* Photo + name */}
         <View style={styles.headerCard}>
-          <Avatar
-            name={editing ? fullName || user.fullName : user.fullName}
-            imageUrl={editing ? imageUrl.trim() || null : user.profileImageUrl}
-            size={96}
-          />
+          <TouchableOpacity onPress={changePhoto} disabled={busy || editing} activeOpacity={0.8}>
+            <Avatar
+              name={editing ? fullName || user.fullName : user.fullName}
+              imageUrl={editing ? imageUrl.trim() || null : user.profileImageUrl}
+              size={96}
+            />
+            {uploading && (
+              <View style={styles.avatarOverlay}>
+                <ActivityIndicator color="#FFF" />
+              </View>
+            )}
+          </TouchableOpacity>
           {!editing && (
             <>
+              <TouchableOpacity onPress={changePhoto} disabled={busy} hitSlop={8}>
+                <Text style={styles.changePhotoText}>
+                  {uploading ? 'Uploading…' : 'Change photo'}
+                </Text>
+              </TouchableOpacity>
               <Text style={styles.name}>{user.fullName}</Text>
               <View style={[styles.badge, user.role === 'ADMIN' && styles.badgeAdmin]}>
                 <Text style={[styles.badgeText, user.role === 'ADMIN' && styles.badgeTextAdmin]}>
@@ -125,6 +187,8 @@ export default function ProfileScreen({ onBack }: Props) {
             </>
           )}
         </View>
+
+        {!editing && !!error && <Text style={styles.errorText}>{error}</Text>}
 
         {!editing ? (
           <>
@@ -136,7 +200,11 @@ export default function ProfileScreen({ onBack }: Props) {
               <Row label="Member since" value={memberSince} last />
             </View>
 
-            <TouchableOpacity style={styles.primaryButton} onPress={startEditing}>
+            <TouchableOpacity
+              style={[styles.primaryButton, busy && styles.disabled]}
+              onPress={startEditing}
+              disabled={busy}
+            >
               <Text style={styles.primaryButtonText}>Edit Profile</Text>
             </TouchableOpacity>
           </>
@@ -232,6 +300,18 @@ const styles = StyleSheet.create({
   backText: { fontSize: 16, color: C.primary, fontWeight: '600', width: 50 },
   title: { fontSize: 18, fontWeight: '700', color: C.text },
   headerCard: { alignItems: 'center', marginBottom: 20 },
+  avatarOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 48,
+    backgroundColor: 'rgba(17, 24, 39, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  changePhotoText: { marginTop: 10, fontSize: 14, color: C.primary, fontWeight: '600' },
   name: { fontSize: 22, fontWeight: '700', color: C.text, marginTop: 12 },
   badge: { marginTop: 8, backgroundColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 4 },
   badgeAdmin: { backgroundColor: C.primaryDark },

@@ -17,15 +17,17 @@ export function setSessionEndedHandler(handler: (() => void) | null) {
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
+  form?: FormData; // for file uploads (sent as multipart/form-data)
   auth?: boolean; // send the token? (default true)
 };
 
 export async function apiRequest<T = any>(
   url: string,
-  { method = 'GET', body, auth = true }: RequestOptions = {}
+  { method = 'GET', body, form, auth = true }: RequestOptions = {}
 ): Promise<T> {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // For FormData, fetch sets the multipart Content-Type (with boundary) itself
+  if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
   const sentToken = auth && !!authToken;
   if (sentToken) headers.Authorization = `Bearer ${authToken}`;
 
@@ -34,7 +36,7 @@ export async function apiRequest<T = any>(
     response = await fetch(url, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
   } catch {
     throw new Error('Could not connect to the server. Is the backend running?');
