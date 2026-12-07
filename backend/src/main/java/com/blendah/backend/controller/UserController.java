@@ -1,8 +1,11 @@
 package com.blendah.backend.controller;
 
+import com.blendah.backend.dto.AuthResponse;
+import com.blendah.backend.dto.ChangePasswordRequest;
 import com.blendah.backend.dto.UpdateProfileRequest;
 import com.blendah.backend.dto.UserResponse;
 import com.blendah.backend.security.AuthUser;
+import com.blendah.backend.service.AuthService;
 import com.blendah.backend.service.UserService;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,9 +24,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class UserController {
 
     private final UserService userService;
+    private final AuthService authService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, AuthService authService) {
         this.userService = userService;
+        this.authService = authService;
     }
 
     /** View my profile */
@@ -44,5 +49,12 @@ public class UserController {
     public UserResponse uploadMyPhoto(@AuthenticationPrincipal AuthUser me,
                                       @RequestPart("file") MultipartFile file) {
         return userService.updateProfilePhoto(me.userId(), file);
+    }
+
+    /** Change my password. Returns a new token; all older tokens stop working. */
+    @PutMapping("/me/password")
+    public AuthResponse changeMyPassword(@AuthenticationPrincipal AuthUser me,
+                                         @RequestBody ChangePasswordRequest request) {
+        return authService.changePassword(me, request);
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.blendah.backend.dto.ChangePasswordRequest;
 
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -105,8 +106,50 @@ public class AuthService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Your account has been deactivated. Please contact support.");
         }
 
+                return toAuthResponse(user, "Login successful");
+    }
+
+    /** Invalidates the token used for this request. */
+    public void logout(AuthUser me) {
+        tokenBlocklist.revokeToken(me.tokenId(), me.tokenExpiresAt());
+    }
+        /**
+     * Changes the password, logs out every other device, and returns a fresh
+     * token so the device that made the change stays logged in.
+     */
+    public AuthResponse changePassword(AuthUser me, ChangePasswordRequest request) {
+        String current = request.currentPassword() == null ? "" : request.currentPassword();
+        String next = request.newPassword() == null ? "" : request.newPassword();
+
+        if (current.isEmpty() || next.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Current and new password are required");
+        }
+
+        User user = userRepository.findById(me.userId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+
+        // 400, not 401: the mobile app treats 401 as "session expired" and would log the user out
+        if (!passwordEncoder.matches(current, user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+        }
+        validateNewPassword(next);
+        if (passwordEncoder.matches(next, user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "New password must be different from the current password");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(next));
+        userRepository.saveAndFlush(user);
+
+        // Every token issued before now stops working (other phones, old sessions)
+        tokenBlocklist.revokeAllTokensForUser(user.getUserId());
+
+        return toAuthResponse(user, "Password changed successfully");
+    }
+
+    private AuthResponse toAuthResponse(User user, String message) {
         return new AuthResponse(
-            "Login successful",
+            message,
             user.getUserId(),
             user.getFullName(),
             user.getEmail(),
@@ -116,12 +159,6 @@ public class AuthService {
             jwtService.getAccessTokenSeconds()
         );
     }
-
-    /** Invalidates the token used for this request. */
-    public void logout(AuthUser me) {
-        tokenBlocklist.revokeToken(me.tokenId(), me.tokenExpiresAt());
-    }
-
     /** Shared by registration and (later) change password. */
     public static void validateNewPassword(String password) {
         if (password.length() < 8) {
