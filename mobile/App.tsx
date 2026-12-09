@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { getApp } from '@react-native-firebase/app';
 import {
   getMessaging,
+  deleteToken,
   getToken,
 } from '@react-native-firebase/messaging';
 import { Alert } from 'react-native';
@@ -64,6 +65,8 @@ export default function App() {
 
   testFirebase();
 }, []);
+
+
 
   return (
     <SafeAreaProvider>

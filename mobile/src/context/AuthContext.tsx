@@ -3,7 +3,7 @@ import { getMe, login, logout } from '../api/auth';
 import { setAuthToken, setSessionEndedHandler } from '../api/client';
 import { clearToken, loadToken, saveToken } from '../storage/tokenStorage';
 import type { UserProfile } from '../types/auth';
-import { registerCurrentDevice } from '../utils/deviceRegistration';
+import { registerCurrentDevice, listenForTokenRefresh, } from '../utils/deviceRegistration';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
@@ -104,6 +104,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   registerCurrentDevice().catch((error) => {
     console.error('Device registration failed:', error);
   });
+
+  const unsubscribe = listenForTokenRefresh();
+
+  return unsubscribe;
   }, [status]);
 
   const signOut = useCallback(async () => {
