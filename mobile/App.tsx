@@ -1,14 +1,23 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AuthScreen from './src/screens/AuthScreen';
 import HomeScreen from './src/screens/HomeScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 
-// Shows the login screen or the home screen depending on the session
+type Screen = 'home' | 'profile';
+
+// Shows the login screen, or the logged-in screens
 function Root() {
   const { status } = useAuth();
+  const [screen, setScreen] = useState<Screen>('home');
+
+  // After logging out, the next login starts on Home again
+  useEffect(() => {
+    if (status !== 'signedIn') setScreen('home');
+  }, [status]);
 
   if (status === 'loading') {
     return (
@@ -17,7 +26,15 @@ function Root() {
       </View>
     );
   }
-  return status === 'signedIn' ? <HomeScreen /> : <AuthScreen />;
+
+  if (status !== 'signedIn') {
+    return <AuthScreen />;
+  }
+
+  if (screen === 'profile') {
+    return <ProfileScreen onBack={() => setScreen('home')} />;
+  }
+  return <HomeScreen onOpenProfile={() => setScreen('profile')} />;
 }
 
 export default function App() {

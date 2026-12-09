@@ -10,8 +10,13 @@ import {
   View,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import Avatar from '../components/Avatar';
 
-export default function HomeScreen() {
+type Props = {
+  onOpenProfile: () => void;
+};
+
+export default function HomeScreen({ onOpenProfile }: Props) {
   const { user, signOut } = useAuth();
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -33,13 +38,11 @@ export default function HomeScreen() {
 
   if (!user) return null;
 
-  const initial = user.fullName.trim().charAt(0).toUpperCase() || '?';
-
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.headerRow}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initial}</Text>
+      <TouchableOpacity style={styles.headerRow} onPress={onOpenProfile} activeOpacity={0.7}>
+        <View style={styles.avatarWrap}>
+          <Avatar name={user.fullName} imageUrl={user.profileImageUrl} size={52} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.hello}>Hi, {user.fullName} 👋</Text>
@@ -50,12 +53,16 @@ export default function HomeScreen() {
             <Text style={styles.badgeText}>Admin</Text>
           </View>
         )}
-      </View>
+      </TouchableOpacity>
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Your App Space</Text>
         <Text style={styles.cardText}>Your mini-apps will appear here.</Text>
       </View>
+
+      <TouchableOpacity style={styles.profileButton} onPress={onOpenProfile}>
+        <Text style={styles.profileButtonText}>My Profile</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity
         style={[styles.logoutButton, loggingOut && styles.disabled]}
@@ -88,16 +95,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.bg },
   content: { padding: 24 },
   headerRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 24 },
-  avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: C.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 14,
-  },
-  avatarText: { color: '#FFF', fontSize: 22, fontWeight: '700' },
+  avatarWrap: { marginRight: 14 },
   hello: { fontSize: 20, fontWeight: '700', color: C.text },
   email: { fontSize: 13, color: C.text2, marginTop: 2 },
   badge: { backgroundColor: C.primaryDark, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
@@ -112,6 +110,15 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontSize: 16, fontWeight: '700', color: C.text, marginBottom: 6 },
   cardText: { fontSize: 14, color: C.text2 },
+  profileButton: {
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: C.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  profileButtonText: { color: '#FFF', fontSize: 15, fontWeight: '600' },
   logoutButton: {
     height: 52,
     borderRadius: 16,
