@@ -13,4 +13,8 @@ export const ENDPOINTS = {
   logout: `${API_URL}/api/auth/logout`,
   me: `${API_URL}/api/users/me`,
   myPhoto: `${API_URL}/api/users/me/photo`,
+  deviceRegister: `${API_URL}/api/devices/register`,
+  deviceTokenUpdate: `${API_URL}/api/devices/token`,
+  deviceRemove: (installationId: string) =>
+  `${API_URL}/api/devices/${installationId}`,
 };

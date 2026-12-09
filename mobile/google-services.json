@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "73298328606",
+    "project_id": "blend-ah",
+    "storage_bucket": "blend-ah.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:73298328606:android:6e0f9b331a2a3ced7fc20f",
+        "android_client_info": {
+          "package_name": "com.blendah.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADuIpAnP9f146oFUVX3bSbWUTgScv6S5s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
