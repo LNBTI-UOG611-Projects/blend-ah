@@ -56,6 +56,9 @@ public class SecurityConfig {
                 // Always require a logged-in user (Member 1 + device registration)
                 auth.requestMatchers("/api/auth/logout", "/api/users/**", "/api/devices/**").authenticated();
 
+                // App Space endpoints always require JWT authentication (Member 2)
+                auth.requestMatchers("/api/app-space", "/api/app-space/**").authenticated();
+
                 if (enforceAdminRoles) {
                     auth.requestMatchers("/api/admin/**").hasRole("ADMIN");
                     auth.requestMatchers(HttpMethod.GET, "/api/mini-apps", "/api/mini-apps/**").authenticated();
