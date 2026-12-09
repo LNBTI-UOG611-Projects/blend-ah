@@ -3,7 +3,8 @@ import { getMe, login, logout } from '../api/auth';
 import { setAuthToken, setSessionEndedHandler } from '../api/client';
 import { clearToken, loadToken, saveToken } from '../storage/tokenStorage';
 import type { UserProfile } from '../types/auth';
-import { registerCurrentDevice, listenForTokenRefresh, } from '../utils/deviceRegistration';
+import { registerCurrentDevice, listenForTokenRefresh, unregisterCurrentDevice,
+  stopTokenRefresh, } from '../utils/deviceRegistration';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
@@ -25,6 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Forget the session on this device
   const endSession = useCallback(async () => {
+    stopTokenRefresh();
     setAuthToken(null);
     setUser(null);
     setStatus('signedOut');
@@ -61,7 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const me = await getMe();
         if (!cancelled) {
-          setUser(me);
+          setUser(me); 
           setStatus('signedIn');
         }
       } catch {
@@ -111,13 +113,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [status]);
 
   const signOut = useCallback(async () => {
-    try {
-      await logout(); // tells the backend to revoke this token
-    } catch {
-      // still log out locally if the server can't be reached
-    }
-    await endSession();
-  }, [endSession]);
+  try {
+    await unregisterCurrentDevice();
+  } catch (error) {
+    console.error('Device removal failed:', error);
+  }
+
+  try {
+    await logout();
+  } catch {
+    // Still log out locally if the server cannot be reached.
+  }
+
+  await endSession();
+}, [endSession]);
 
   const refreshUser = useCallback(async () => {
     setUser(await getMe());
