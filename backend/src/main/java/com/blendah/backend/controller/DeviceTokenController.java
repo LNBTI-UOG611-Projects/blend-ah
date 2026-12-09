@@ -12,6 +12,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import com.blendah.backend.dto.DeviceTokenUpdateRequest;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/devices")
@@ -43,5 +44,16 @@ public class DeviceTokenController {
             deviceTokenService.updateDeviceToken(me.userId(), request);
 
     return ResponseEntity.ok(response);
-}
+    }
+
+    @DeleteMapping("/{installationId}")
+    public ResponseEntity<Void> removeDeviceToken(
+        @AuthenticationPrincipal AuthUser me,
+        @PathVariable UUID installationId) {
+
+    deviceTokenService.removeDeviceToken(
+            me.userId(), installationId);
+
+    return ResponseEntity.noContent().build();
+    }
 }
