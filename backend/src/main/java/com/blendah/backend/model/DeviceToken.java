@@ -26,7 +26,7 @@ public class DeviceToken {
     @Column(name = "device_platform", nullable = false)
     private String devicePlatform;
 
-    @Column(name = "created_at", insertable = false, updatable = false)
+    @Column(name = "created_at", updatable = false)
     private OffsetDateTime createdAt;
 
     @Column(name = "updated_at")
@@ -36,10 +36,15 @@ public class DeviceToken {
     }
 
     @PrePersist
+    public void onCreate() {
+    createdAt = OffsetDateTime.now();
+    updatedAt = createdAt;
+}
+
     @PreUpdate
-    public void updateTimestamp() {
-        updatedAt = OffsetDateTime.now();
-    }
+    public void onUpdate() {
+    updatedAt = OffsetDateTime.now();
+}
 
     public Long getDeviceId() {
         return deviceId;
