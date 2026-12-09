@@ -54,10 +54,7 @@ export default function App() {
       const messaging = getMessaging(app);
       const token = await getToken(messaging);
 
-      Alert.alert(
-        'Firebase Test',
-        `App: ${app.name}\nFCM token generated: ${!!token}`
-      );
+      
     } catch (error) {
       Alert.alert('Firebase Error', String(error));
     }
