@@ -12,6 +12,7 @@ import {
   getToken,
 } from '@react-native-firebase/messaging';
 import { Alert } from 'react-native';
+import { getInstallationId } from './src/storage/installationStorage';
 
 type Screen = 'home' | 'profile';
 
@@ -62,6 +63,12 @@ export default function App() {
   };
 
   testFirebase();
+}, []);
+
+useEffect(() => {
+  getInstallationId()
+    .then((id) => console.log('Installation ID:', id))
+    .catch((error) => console.error('Installation error:', error));
 }, []);
 
   return (
