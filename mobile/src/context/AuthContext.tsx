@@ -14,6 +14,8 @@ type AuthContextValue = {
   signOut: () => Promise<void>;
   /** Reloads the profile from the backend (used after editing the profile). */
   refreshUser: () => Promise<void>;
+  /** Switch to the new token after a password change (keeps "remember me" as it was). */
+  replaceToken: (token: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -108,9 +110,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(await getMe());
   }, []);
 
+  const replaceToken = useCallback(async (token: string) => {
+    setAuthToken(token);
+    try {
+      // Only save it if the old one was saved ("remember me" was on)
+      if (await loadToken()) await saveToken(token);
+    } catch {
+      // the new token still works until the app is closed
+    }
+  }, []);
+
   const value = useMemo(
-    () => ({ status, user, signIn, signOut, refreshUser }),
-    [status, user, signIn, signOut, refreshUser]
+    () => ({ status, user, signIn, signOut, refreshUser, replaceToken }),
+    [status, user, signIn, signOut, refreshUser, replaceToken]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import { ENDPOINTS } from '../config/api';
 import { apiRequest } from './client';
-import type { UserProfile } from '../types/auth';
+import type { LoginResponse, UserProfile } from '../types/auth';
 
 /** PUT /api/users/me - pass null (or empty) as profileImageUrl to remove the photo */
 export const updateProfile = (fullName: string, profileImageUrl: string | null) =>
@@ -22,4 +22,13 @@ export async function uploadProfilePhoto(fileUri: string): Promise<UserProfile> 
     form.append('file', { uri: fileUri, name: 'profile.jpg', type: 'image/jpeg' } as any);
   }
   return apiRequest<UserProfile>(ENDPOINTS.myPhoto, { method: 'POST', form });
+
+  
 }
+
+/** PUT /api/users/me/password - returns a NEW token (old tokens stop working) */
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  apiRequest<LoginResponse>(ENDPOINTS.myPassword, {
+    method: 'PUT',
+    body: { currentPassword, newPassword },
+  });

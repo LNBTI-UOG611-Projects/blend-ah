@@ -19,9 +19,10 @@ import { pickProfilePhoto, PhotoSource } from '../utils/pickProfilePhoto';
 
 type Props = {
   onBack: () => void;
+  onChangePassword: () => void;
 };
 
-export default function ProfileScreen({ onBack }: Props) {
+export default function ProfileScreen({ onBack, onChangePassword }: Props) {
   const { user, refreshUser } = useAuth();
 
   const [editing, setEditing] = useState(false);
@@ -206,6 +207,14 @@ export default function ProfileScreen({ onBack }: Props) {
               disabled={busy}
             >
               <Text style={styles.primaryButtonText}>Edit Profile</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.secondaryButton, busy && styles.disabled]}
+              onPress={onChangePassword}
+              disabled={busy}
+            >
+              <Text style={styles.secondaryButtonText}>Change Password</Text>
             </TouchableOpacity>
           </>
         ) : (
