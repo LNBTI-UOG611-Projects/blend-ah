@@ -30,7 +30,7 @@ export default function MiniAppFilters({
       >
         <option value="ALL">All Statuses</option>
         <option value="PUBLISHED">Published</option>
-        <option value="UNPUBLISHED">Unpublished</option>
+        <option value="INACTIVE">Unpublished</option>
       </select>
     </div>
   )

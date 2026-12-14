@@ -31,7 +31,7 @@ public List<MiniAppResponse> getMiniApps(String search) {
             ? ""
             : search.trim().toLowerCase(Locale.ROOT);
 
-    return repository.findByStatusIgnoreCase("PUBLISHED")
+    return repository.findAll()
             .stream()
             .filter(app ->
                 query.isEmpty()
@@ -57,7 +57,7 @@ public List<MiniAppResponse> getMiniApps(String search) {
         app.setDescription(request.description());
         app.setIconUrl(request.iconUrl());
         app.setAppUrl(request.appUrl().trim());
-        app.setStatus("UNPUBLISHED");
+        app.setStatus("INACTIVE");
 
         OffsetDateTime now = OffsetDateTime.now();
 

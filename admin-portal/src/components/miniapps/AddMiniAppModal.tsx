@@ -179,7 +179,7 @@ export default function AddMiniAppModal({
               <label>Status</label>
               <input
                 type="text"
-                value="UNPUBLISHED"
+                value="INACTIVE"
                 readOnly
                 aria-label="Default status"
               />
