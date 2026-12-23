@@ -1,9 +1,10 @@
+
 import { Platform } from 'react-native';
 
-// Android emulator uses 10.0.2.2 to reach your computer, iOS uses localhost
 const DEFAULT_URL =
-  Platform.OS === 'android' ? 'http://10.0.2.2:8080' : 'http://localhost:8080';
-
+  Platform.OS === 'android'
+    ? 'http://10.200.141.108:8080'
+    : 'http://localhost:8080';
 export const API_URL = process.env.EXPO_PUBLIC_API_URL || DEFAULT_URL;
 
 export const ENDPOINTS = {
@@ -16,5 +17,6 @@ export const ENDPOINTS = {
   deviceRegister: `${API_URL}/api/devices/register`,
   deviceTokenUpdate: `${API_URL}/api/devices/token`,
   deviceRemove: (installationId: string) =>
-  `${API_URL}/api/devices/${installationId}`,
+    `${API_URL}/api/devices/${installationId}`,
+  developerRegister: `${API_URL}/api/developers/register`,
 };

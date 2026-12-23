@@ -53,8 +53,16 @@ public class SecurityConfig {
                 auth.requestMatchers("/error", "/api/health", "/api/health/**").permitAll();
                 auth.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll();
 
-                // Always require a logged-in user (Member 1 + device registration)
-                auth.requestMatchers("/api/auth/logout", "/api/users/**", "/api/devices/**").authenticated();
+                // Admin-only developer management endpoints
+auth.requestMatchers("/api/developers/admin/**").hasRole("ADMIN");
+
+                // Always require a logged-in user
+                auth.requestMatchers(
+                    "/api/auth/logout",
+                    "/api/users/**",
+                    "/api/devices/**",
+                    "/api/developers/register"
+                ).authenticated();
 
                 if (enforceAdminRoles) {
                     auth.requestMatchers("/api/admin/**").hasRole("ADMIN");

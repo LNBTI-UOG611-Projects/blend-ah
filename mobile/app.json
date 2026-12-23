@@ -28,6 +28,11 @@
       "@react-native-firebase/app",
       "@react-native-firebase/messaging",
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0a00ab77-a4da-4f89-af38-b9e7eda9d125"
+      }
+    }
   }
 }

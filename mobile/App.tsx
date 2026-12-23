@@ -1,30 +1,37 @@
+
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
+
 import AuthScreen from './src/screens/AuthScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import DeveloperRegistrationScreen from './src/screens/DeveloperRegistrationScreen';
+
 import { AuthProvider, useAuth } from './src/context/AuthContext';
+
 import { getApp } from '@react-native-firebase/app';
-import {
-  getMessaging,
-  deleteToken,
-  getToken,
-} from '@react-native-firebase/messaging';
-import { Alert } from 'react-native';
-import { getInstallationId } from './src/storage/installationStorage';
+import { getMessaging, getToken } from '@react-native-firebase/messaging';
 
-type Screen = 'home' | 'profile';
+type Screen = 'home' | 'profile' | 'developerRegistration';
 
-// Shows the login screen, or the logged-in screens
 function Root() {
   const { status } = useAuth();
   const [screen, setScreen] = useState<Screen>('home');
 
-  // After logging out, the next login starts on Home again
   useEffect(() => {
-    if (status !== 'signedIn') setScreen('home');
+    if (status !== 'signedIn') {
+      setScreen('home');
+    }
   }, [status]);
 
   if (status === 'loading') {
@@ -39,31 +46,44 @@ function Root() {
     return <AuthScreen />;
   }
 
-  if (screen === 'profile') {
-    return <ProfileScreen onBack={() => setScreen('home')} />;
+  if (screen === 'developerRegistration') {
+    return (
+      <DeveloperRegistrationScreen
+        onBack={() => setScreen('profile')}
+      />
+    );
   }
-  return <HomeScreen onOpenProfile={() => setScreen('profile')} />;
+
+  if (screen === 'profile') {
+    return (
+      <ProfileScreen
+        onBack={() => setScreen('home')}
+        onBecomeDeveloper={() => setScreen('developerRegistration')}
+      />
+    );
+  }
+
+  return (
+    <HomeScreen
+      onOpenProfile={() => setScreen('profile')}
+    />
+  );
 }
 
 export default function App() {
-
   useEffect(() => {
-  const testFirebase = async () => {
-    try {
-      const app = getApp();
-      const messaging = getMessaging(app);
-      const token = await getToken(messaging);
+    const testFirebase = async () => {
+      try {
+        const app = getApp();
+        const messaging = getMessaging(app);
+        await getToken(messaging);
+      } catch (error) {
+        Alert.alert('Firebase Error', String(error));
+      }
+    };
 
-      
-    } catch (error) {
-      Alert.alert('Firebase Error', String(error));
-    }
-  };
-
-  testFirebase();
-}, []);
-
-
+    testFirebase();
+  }, []);
 
   return (
     <SafeAreaProvider>
@@ -75,7 +95,6 @@ export default function App() {
       </AuthProvider>
     </SafeAreaProvider>
   );
-  
 }
 
 const styles = StyleSheet.create({
@@ -83,7 +102,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F8F9FE',
   },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });
-
-

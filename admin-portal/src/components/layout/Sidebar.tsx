@@ -1,3 +1,4 @@
+
 import { NavLink } from 'react-router-dom'
 
 export default function Sidebar() {
@@ -33,6 +34,13 @@ export default function Sidebar() {
         }>
           <span className="nav-icon">♙</span>
           User Management
+        </NavLink>
+
+        <NavLink to="/developers" className={({ isActive }) =>
+          `nav-item ${isActive ? 'active' : ''}`
+        }>
+          <span className="nav-icon">♧</span>
+          Developer Management
         </NavLink>
       </nav>
 
