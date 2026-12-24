@@ -16,13 +16,18 @@ import AuthScreen from './src/screens/AuthScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import DeveloperRegistrationScreen from './src/screens/DeveloperRegistrationScreen';
+import DeveloperPortalScreen from './src/screens/DeveloperPortalScreen';
 
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 
 import { getApp } from '@react-native-firebase/app';
 import { getMessaging, getToken } from '@react-native-firebase/messaging';
 
-type Screen = 'home' | 'profile' | 'developerRegistration';
+type Screen =
+  | 'home'
+  | 'profile'
+  | 'developerRegistration'
+  | 'developerPortal';
 
 function Root() {
   const { status } = useAuth();
@@ -49,6 +54,15 @@ function Root() {
   if (screen === 'developerRegistration') {
     return (
       <DeveloperRegistrationScreen
+        onBack={() => setScreen('profile')}
+        onRegistered={() => setScreen('developerPortal')}
+      />
+    );
+  }
+
+  if (screen === 'developerPortal') {
+    return (
+      <DeveloperPortalScreen
         onBack={() => setScreen('profile')}
       />
     );

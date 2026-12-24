@@ -19,4 +19,5 @@ export const ENDPOINTS = {
   deviceRemove: (installationId: string) =>
     `${API_URL}/api/devices/${installationId}`,
   developerRegister: `${API_URL}/api/developers/register`,
+  developerMe: `${API_URL}/api/developers/me`,
 };

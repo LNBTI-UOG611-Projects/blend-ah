@@ -7,6 +7,7 @@ import com.blendah.backend.dto.DeveloperRegistrationResponse;
 import com.blendah.backend.dto.DeveloperRejectRequest;
 import com.blendah.backend.security.AuthUser;
 import com.blendah.backend.service.DeveloperService;
+import com.blendah.backend.dto.DeveloperProfileResponse;
 
 import jakarta.validation.Valid;
 
@@ -44,6 +45,18 @@ public class DeveloperController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
+    // Get logged-in developer's own profile
+@GetMapping("/me")
+public ResponseEntity<DeveloperProfileResponse> getMyDeveloperProfile(
+        @AuthenticationPrincipal AuthUser currentUser) {
+
+    DeveloperProfileResponse response =
+            developerService.getMyDeveloperProfile(
+                currentUser.userId()
+            );
+
+    return ResponseEntity.ok(response);
+}
 
     // Admin: view all developer registrations
     @GetMapping("/admin")

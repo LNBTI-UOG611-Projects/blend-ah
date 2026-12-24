@@ -57,12 +57,13 @@ public class SecurityConfig {
 auth.requestMatchers("/api/developers/admin/**").hasRole("ADMIN");
 
                 // Always require a logged-in user
-                auth.requestMatchers(
-                    "/api/auth/logout",
-                    "/api/users/**",
-                    "/api/devices/**",
-                    "/api/developers/register"
-                ).authenticated();
+            auth.requestMatchers(
+                "/api/auth/logout",
+                "/api/users/**",
+                "/api/devices/**",
+                "/api/developers/register",
+                "/api/developers/me"
+            ).authenticated();
 
                 if (enforceAdminRoles) {
                     auth.requestMatchers("/api/admin/**").hasRole("ADMIN");

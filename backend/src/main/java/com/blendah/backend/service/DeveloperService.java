@@ -8,6 +8,7 @@ import com.blendah.backend.model.Developer;
 import com.blendah.backend.model.User;
 import com.blendah.backend.repository.DeveloperRepository;
 import com.blendah.backend.repository.UserRepository;
+import com.blendah.backend.dto.DeveloperProfileResponse;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -192,6 +193,40 @@ public class DeveloperService {
 
         return toAdminResponse(developerRepository.save(developer));
     }
+    // Get the logged-in developer's own profile
+public DeveloperProfileResponse getMyDeveloperProfile(UUID userId) {
+
+    Developer developer = developerRepository.findByUserId(userId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Developer profile not found. Please register first."
+            ));
+
+    User user = userRepository.findById(userId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "User account not found."
+            ));
+
+    return new DeveloperProfileResponse(
+        developer.getDeveloperId(),
+        developer.getUserId(),
+        user.getFullName(),
+        user.getEmail(),
+        developer.getDeveloperType(),
+        developer.getOrganizationName(),
+        developer.getContactPersonName(),
+        developer.getContactNumber(),
+        developer.getCountry(),
+        developer.getAddress(),
+        developer.getPortfolioUrl(),
+        developer.getDescription(),
+        developer.getStatus(),
+        developer.getRejectionReason(),
+        developer.getCreatedAt(),
+        developer.getReviewedAt()
+    );
+}
 
     // Convert Developer entity into admin response
     private DeveloperAdminResponse toAdminResponse(Developer developer) {

@@ -20,9 +20,13 @@ import {
 
 type Props = {
   onBack: () => void;
+  onRegistered: () => void;
 };
 
-export default function DeveloperRegistrationScreen({ onBack }: Props) {
+  export default function DeveloperRegistrationScreen({
+    onBack,
+    onRegistered,
+  }: Props) {
   const [developerType, setDeveloperType] =
     useState<DeveloperType>('INDIVIDUAL');
 
@@ -91,16 +95,16 @@ export default function DeveloperRegistrationScreen({ onBack }: Props) {
       const response = await registerDeveloper(payload);
 
       Alert.alert(
-        'Registration Submitted',
-        response.message ||
-          'Your developer application has been submitted successfully. It is now pending admin review.',
-        [
-          {
-            text: 'OK',
-            onPress: onBack,
-          },
-        ]
-      );
+  'Registration Submitted',
+  response.message ||
+    'Your developer application has been submitted successfully. It is now pending admin review.',
+  [
+    {
+      text: 'OK',
+      onPress: onRegistered,
+    },
+  ]
+);
     } catch (error) {
       Alert.alert(
         'Registration Failed',

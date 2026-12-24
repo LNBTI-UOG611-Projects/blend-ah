@@ -22,6 +22,24 @@ export interface DeveloperRegistrationResponse {
   createdAt: string;
   message: string;
 }
+export interface DeveloperProfile {
+  developerId: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  developerType: DeveloperType;
+  organizationName: string | null;
+  contactPersonName: string | null;
+  contactNumber: string;
+  country: string;
+  address: string;
+  portfolioUrl: string | null;
+  description: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  rejectionReason: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+}
 
 export const registerDeveloper = (
   details: DeveloperRegistrationRequest
@@ -31,5 +49,13 @@ export const registerDeveloper = (
     {
       method: 'POST',
       body: details,
+    }
+  );
+
+export const getMyDeveloperProfile = () =>
+  apiRequest<DeveloperProfile>(
+    ENDPOINTS.developerMe,
+    {
+      method: 'GET',
     }
   );
