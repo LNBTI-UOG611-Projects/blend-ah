@@ -8,6 +8,7 @@ import com.blendah.backend.dto.DeveloperRejectRequest;
 import com.blendah.backend.security.AuthUser;
 import com.blendah.backend.service.DeveloperService;
 import com.blendah.backend.dto.DeveloperProfileResponse;
+import com.blendah.backend.dto.DeveloperProfileUpdateRequest;
 
 import jakarta.validation.Valid;
 
@@ -45,14 +46,28 @@ public class DeveloperController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
-    // Get logged-in developer's own profile
-@GetMapping("/me")
-public ResponseEntity<DeveloperProfileResponse> getMyDeveloperProfile(
-        @AuthenticationPrincipal AuthUser currentUser) {
+        // Get logged-in developer's own profile
+    @GetMapping("/me")
+    public ResponseEntity<DeveloperProfileResponse> getMyDeveloperProfile(
+            @AuthenticationPrincipal AuthUser currentUser) {
+
+        DeveloperProfileResponse response =
+                developerService.getMyDeveloperProfile(
+                    currentUser.userId()
+                );
+
+        return ResponseEntity.ok(response);
+    }
+    // Update logged-in developer's own profile
+@PutMapping("/me")
+public ResponseEntity<DeveloperProfileResponse> updateMyDeveloperProfile(
+        @AuthenticationPrincipal AuthUser currentUser,
+        @Valid @RequestBody DeveloperProfileUpdateRequest request) {
 
     DeveloperProfileResponse response =
-            developerService.getMyDeveloperProfile(
-                currentUser.userId()
+            developerService.updateMyDeveloperProfile(
+                    currentUser.userId(),
+                    request
             );
 
     return ResponseEntity.ok(response);
