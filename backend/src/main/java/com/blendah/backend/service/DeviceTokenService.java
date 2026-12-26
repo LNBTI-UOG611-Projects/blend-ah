@@ -158,7 +158,7 @@ public class DeviceTokenService {
 
         device.setFcmToken(newToken);
 
-        DeviceToken saved = deviceTokenRepository.save(device);
+        DeviceToken saved = deviceTokenRepository.saveAndFlush(device);
 
         return new DeviceTokenResponse(
                 saved.getDeviceId(),

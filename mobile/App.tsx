@@ -7,6 +7,14 @@ import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { getApp } from '@react-native-firebase/app';
+import {
+  getMessaging,
+  deleteToken,
+  getToken,
+} from '@react-native-firebase/messaging';
+import { Alert } from 'react-native';
+import { getInstallationId } from './src/storage/installationStorage';
 
 type Screen = 'home' | 'profile' | 'password';
 
@@ -47,6 +55,25 @@ function Root() {
 }
 
 export default function App() {
+
+  useEffect(() => {
+  const testFirebase = async () => {
+    try {
+      const app = getApp();
+      const messaging = getMessaging(app);
+      const token = await getToken(messaging);
+
+      
+    } catch (error) {
+      Alert.alert('Firebase Error', String(error));
+    }
+  };
+
+  testFirebase();
+}, []);
+
+
+
   return (
     <SafeAreaProvider>
       <AuthProvider>
@@ -57,6 +84,7 @@ export default function App() {
       </AuthProvider>
     </SafeAreaProvider>
   );
+  
 }
 
 const styles = StyleSheet.create({
