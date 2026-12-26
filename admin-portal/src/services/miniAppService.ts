@@ -1,5 +1,6 @@
 
 import type { MiniApp } from '../types/miniApp'
+import { apiFetch } from './apiClient'
 
 // View Mini-App Listing
 export async function getMiniApps(search = ''): Promise<MiniApp[]> {
@@ -10,7 +11,7 @@ export async function getMiniApps(search = ''): Promise<MiniApp[]> {
   }
 
   const url = `/api/mini-apps${params.size ? `?${params}` : ''}`
-  const response = await fetch(url)
+  const response = await apiFetch(url)
 
   if (!response.ok) {
     throw new Error(`Failed to fetch mini-apps (${response.status})`)
@@ -31,7 +32,7 @@ export interface CreateMiniAppRequest {
 export async function createMiniApp(
   data: CreateMiniAppRequest
 ): Promise<MiniApp> {
-  const response = await fetch('/api/mini-apps', {
+  const response = await apiFetch('/api/mini-apps', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -61,7 +62,7 @@ export async function updateMiniApp(
   appId: number,
   data: UpdateMiniAppRequest
 ): Promise<MiniApp> {
-  const response = await fetch(
+  const response = await apiFetch(
     `/api/mini-apps/${appId}`,
     {
       method: 'PUT',
@@ -87,7 +88,7 @@ export async function updateMiniApp(
 export async function publishMiniApp(
   appId: number
 ): Promise<MiniApp> {
-  const response = await fetch(
+  const response = await apiFetch(
     `/api/mini-apps/${appId}/publish`,
     {
       method: 'PATCH',
@@ -108,7 +109,7 @@ export async function publishMiniApp(
 export async function deactivateMiniApp(
   appId: number
 ): Promise<MiniApp> {
-  const response = await fetch(
+  const response = await apiFetch(
     `/api/mini-apps/${appId}/deactivate`,
     {
       method: 'PATCH',
@@ -130,7 +131,7 @@ export async function deactivateMiniApp(
 export async function activateMiniApp(
   appId: number
 ): Promise<MiniApp> {
-  const response = await fetch(
+  const response = await apiFetch(
     `/api/mini-apps/${appId}/activate`,
     {
       method: 'PATCH',
@@ -146,5 +147,3 @@ export async function activateMiniApp(
 
   return response.json() as Promise<MiniApp>
 }
-
-
