@@ -1,6 +1,9 @@
 import { NavLink } from 'react-router-dom'
+import { useAdminAuth } from '../../context/adminAuth'
 
 export default function Sidebar() {
+  const { admin, signOut } = useAdminAuth()
+
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -38,12 +41,15 @@ export default function Sidebar() {
 
       <div className="sidebar-bottom">
         <div className="admin-profile">
-          <div className="avatar">A</div>
+          <div className="avatar">{admin?.fullName.charAt(0).toUpperCase()}</div>
           <div>
-            <strong>Administrator</strong>
-            <span>System Admin</span>
+            <strong>{admin?.fullName}</strong>
+            <span>{admin?.email}</span>
           </div>
         </div>
+        <button type="button" className="logout-btn" onClick={() => void signOut()}>
+          Log out
+        </button>
       </div>
     </aside>
   )
