@@ -22,6 +22,12 @@ spring:
       ddl-auto: none
     show-sql: false
 
+  # Member 1 - profile photo upload size (backend also checks 5 MB)
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
 server:
   port: 8080
 
@@ -36,3 +42,8 @@ app:
     # admin portal keeps working). Set ENFORCE_ADMIN_ROLES=true once the admin
     # portal sends a login token.
     enforce-admin-roles: ${ENFORCE_ADMIN_ROLES:false}
+  # Member 1 - profile photos (Supabase Storage). Real values go in backend/.env
+  supabase:
+    url: ${SUPABASE_URL:}
+    service-key: ${SUPABASE_SERVICE_KEY:}
+    avatar-bucket: ${SUPABASE_AVATAR_BUCKET:avatars}
