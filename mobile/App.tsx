@@ -1,31 +1,40 @@
+
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import * as Notifications from 'expo-notifications';
+import { getApp } from '@react-native-firebase/app';
+import {
+  getMessaging,
+  onMessage,
+} from '@react-native-firebase/messaging';
+
 import AuthScreen from './src/screens/AuthScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
-import { getApp } from '@react-native-firebase/app';
-import {
-  getMessaging,
-  deleteToken,
-  getToken,
-} from '@react-native-firebase/messaging';
-import { Alert } from 'react-native';
-import { getInstallationId } from './src/storage/installationStorage';
 
 type Screen = 'home' | 'profile' | 'password';
 
-// Shows the login screen, or the logged-in screens
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
 function Root() {
   const { status } = useAuth();
   const [screen, setScreen] = useState<Screen>('home');
 
-  // After logging out, the next login starts on Home again
   useEffect(() => {
-    if (status !== 'signedIn') setScreen('home');
+    if (status !== 'signedIn') {
+      setScreen('home');
+    }
   }, [status]);
 
   if (status === 'loading') {
@@ -43,6 +52,7 @@ function Root() {
   if (screen === 'password') {
     return <ChangePasswordScreen onBack={() => setScreen('profile')} />;
   }
+
   if (screen === 'profile') {
     return (
       <ProfileScreen
@@ -51,28 +61,56 @@ function Root() {
       />
     );
   }
+
   return <HomeScreen onOpenProfile={() => setScreen('profile')} />;
 }
 
 export default function App() {
-
   useEffect(() => {
-  const testFirebase = async () => {
-    try {
-      const app = getApp();
-      const messaging = getMessaging(app);
-      const token = await getToken(messaging);
+    let unsubscribe: (() => void) | undefined;
 
-      
-    } catch (error) {
-      Alert.alert('Firebase Error', String(error));
+    async function setupNotifications() {
+      try {
+        await Notifications.setNotificationChannelAsync('default', {
+          name: 'General notifications',
+          importance: Notifications.AndroidImportance.MAX,
+          
+        });
+
+        const messaging = getMessaging(getApp());
+
+        unsubscribe = onMessage(messaging, async remoteMessage => {
+          const title =
+            remoteMessage.notification?.title ??
+            'Blend-ah notification';
+
+          const body =
+            remoteMessage.notification?.body ??
+            '';
+
+          await Notifications.scheduleNotificationAsync({
+            content: {
+              title,
+              body,
+              sound: true,
+              data: remoteMessage.data ?? {},
+            },
+            trigger: null,
+          });
+
+          console.log('Foreground notification displayed');
+        });
+      } catch (error) {
+        console.error('Foreground notification setup failed:', error);
+      }
     }
-  };
 
-  testFirebase();
-}, []);
+    setupNotifications();
 
-
+    return () => {
+      unsubscribe?.();
+    };
+  }, []);
 
   return (
     <SafeAreaProvider>
@@ -84,7 +122,6 @@ export default function App() {
       </AuthProvider>
     </SafeAreaProvider>
   );
-  
 }
 
 const styles = StyleSheet.create({
@@ -92,5 +129,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F8F9FE',
   },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });
