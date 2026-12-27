@@ -5,12 +5,18 @@ import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.io.IOException;
 
 @Configuration
+@ConditionalOnProperty(
+        prefix = "app.firebase",
+        name = "enabled",
+        havingValue = "true"
+)
 public class FirebaseConfig {
 
     @Bean
@@ -21,16 +27,10 @@ public class FirebaseConfig {
         }
 
         FirebaseOptions options = FirebaseOptions.builder()
-                .setCredentials(
-                    GoogleCredentials.getApplicationDefault()
-                )
+                .setCredentials(GoogleCredentials.getApplicationDefault())
                 .build();
 
-        FirebaseApp app = FirebaseApp.initializeApp(options);
-
-        System.out.println("Firebase Admin SDK initialized successfully");
-
-        return app;
+        return FirebaseApp.initializeApp(options);
     }
 
     @Bean
