@@ -2,9 +2,6 @@ package com.blendah.backend.security;
 
 import com.blendah.backend.repository.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -26,8 +23,6 @@ import java.util.List;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
-
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -38,8 +33,7 @@ public class SecurityConfig {
             HttpSecurity http,
             JwtService jwtService,
             TokenBlocklist tokenBlocklist,
-            UserRepository userRepository,
-            @Value("${app.security.enforce-admin-roles:false}") boolean enforceAdminRoles) throws Exception {
+            UserRepository userRepository) throws Exception {
 
         http
             .csrf(csrf -> csrf.disable())              // stateless token API, no cookies
@@ -48,25 +42,19 @@ public class SecurityConfig {
             .httpBasic(basic -> basic.disable())
             .formLogin(form -> form.disable())
             .authorizeHttpRequests(auth -> {
-                // Always public
+                // Public
                 auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
                 auth.requestMatchers("/error", "/api/health", "/api/health/**").permitAll();
-                auth.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll();
+                auth.requestMatchers(HttpMethod.POST,
+                        "/api/auth/register", "/api/auth/login", "/api/auth/admin/login").permitAll();
+                auth.requestMatchers(HttpMethod.GET, "/api/store/**").permitAll();
 
-                // Always require a logged-in user (Member 1 + device registration)
-                auth.requestMatchers("/api/auth/logout", "/api/users/**", "/api/devices/**").authenticated();
+                // Admin Portal only
+                auth.requestMatchers("/api/admin/**").hasRole("ADMIN");
+                auth.requestMatchers("/api/mini-apps", "/api/mini-apps/**").hasRole("ADMIN");
 
-                if (enforceAdminRoles) {
-                    auth.requestMatchers("/api/admin/**").hasRole("ADMIN");
-                    auth.requestMatchers(HttpMethod.GET, "/api/mini-apps", "/api/mini-apps/**").authenticated();
-                    auth.requestMatchers("/api/mini-apps", "/api/mini-apps/**").hasRole("ADMIN");
-                    auth.anyRequest().authenticated();
-                } else {
-                    // Transition mode: keep the admin portal and mini-app endpoints working
-                    // exactly as before until the admin portal sends a token.
-                    log.warn("ENFORCE_ADMIN_ROLES=false: /api/admin/** and /api/mini-apps/** are NOT protected yet.");
-                    auth.anyRequest().permitAll();
-                }
+                // Everything else needs a logged-in user
+                auth.anyRequest().authenticated();
             })
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint((request, response, e) -> {

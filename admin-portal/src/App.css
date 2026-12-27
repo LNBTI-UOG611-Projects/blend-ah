@@ -105,6 +105,31 @@
   font-size: 13px;
 }
 
+.admin-profile strong,
+.admin-profile span {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logout-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px;
+  border: 1px solid #ddd6fe;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #3730a3;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background: #f3f0ff;
+}
+
 .avatar,
 .topbar-avatar {
   background: #ede9fe;
@@ -160,9 +185,13 @@
     margin-bottom: 15px;
   }
 
-  .sidebar-bottom,
+  .admin-profile,
   .sidebar-label {
     display: none;
+  }
+
+  .sidebar-bottom {
+    padding-top: 0;
   }
 
   .sidebar-nav {

@@ -5,6 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AuthScreen from './src/screens/AuthScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { getApp } from '@react-native-firebase/app';
 import {
@@ -15,7 +16,7 @@ import {
 import { Alert } from 'react-native';
 import { getInstallationId } from './src/storage/installationStorage';
 
-type Screen = 'home' | 'profile';
+type Screen = 'home' | 'profile' | 'password';
 
 // Shows the login screen, or the logged-in screens
 function Root() {
@@ -39,8 +40,16 @@ function Root() {
     return <AuthScreen />;
   }
 
+  if (screen === 'password') {
+    return <ChangePasswordScreen onBack={() => setScreen('profile')} />;
+  }
   if (screen === 'profile') {
-    return <ProfileScreen onBack={() => setScreen('home')} />;
+    return (
+      <ProfileScreen
+        onBack={() => setScreen('home')}
+        onChangePassword={() => setScreen('password')}
+      />
+    );
   }
   return <HomeScreen onOpenProfile={() => setScreen('profile')} />;
 }
@@ -85,5 +94,3 @@ const styles = StyleSheet.create({
   },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 });
-
-

@@ -1,5 +1,6 @@
 package com.blendah.backend.exception;
 
+import com.blendah.backend.controller.AdminAuthController;
 import com.blendah.backend.controller.AuthController;
 import com.blendah.backend.controller.UserController;
 import org.springframework.http.HttpStatus;
@@ -13,10 +14,14 @@ import java.util.Map;
 
 /**
  * Error format for Member 1 endpoints only: {"error": "..."}.
- * Limited to AuthController and UserController so other members' error
+ * Limited to the controllers listed below so other members' error
  * responses are not changed.
  */
-@RestControllerAdvice(assignableTypes = {AuthController.class, UserController.class})
+@RestControllerAdvice(assignableTypes = {
+    AuthController.class,
+    UserController.class,
+    AdminAuthController.class
+})
 public class AuthExceptionHandler {
 
     @ExceptionHandler(ApiException.class)

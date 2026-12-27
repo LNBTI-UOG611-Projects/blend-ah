@@ -82,7 +82,22 @@ public class AuthService {
         }
     }
 
+    /** Mobile app login. */
     public AuthResponse login(LoginRequest request) {
+        return toAuthResponse(authenticate(request), "Login successful");
+    }
+
+    /** Admin Portal login: normal users are refused even with the right password. */
+    public AuthResponse adminLogin(LoginRequest request) {
+        User user = authenticate(request);
+        if (user.getRole() != User.UserRole.ADMIN) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "This account does not have Admin Portal access.");
+        }
+        return toAuthResponse(user, "Login successful");
+    }
+
+    /** Checks email, password and account status. Shared by both logins. */
+    private User authenticate(LoginRequest request) {
         String email = clean(request.email()).toLowerCase();
         String password = request.password() == null ? "" : request.password();
 
@@ -106,14 +121,15 @@ public class AuthService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Your account has been deactivated. Please contact support.");
         }
 
-                return toAuthResponse(user, "Login successful");
+        return user;
     }
 
     /** Invalidates the token used for this request. */
     public void logout(AuthUser me) {
         tokenBlocklist.revokeToken(me.tokenId(), me.tokenExpiresAt());
     }
-        /**
+
+    /**
      * Changes the password, logs out every other device, and returns a fresh
      * token so the device that made the change stays logged in.
      */
