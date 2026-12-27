@@ -39,3 +39,4 @@ build/
 !.env.example
 
 .DS_Store
+mobile/Expo-Go-58.0.7.apk
