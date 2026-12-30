@@ -17,5 +17,8 @@ public interface DeviceTokenRepository
 
     List<DeviceToken> findByUserId(UUID userId);
 
+    List<DeviceToken> findAllByUserIdIn(List<UUID> userIds);
+    
+
     boolean existsByInstallationId(UUID installationId);
 }

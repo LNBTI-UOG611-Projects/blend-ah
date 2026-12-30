@@ -39,6 +39,13 @@ export default function Sidebar() {
         </NavLink>
       </nav>
 
+      <NavLink to="/notifications" className={({ isActive }) =>
+          `nav-item ${isActive ? 'active' : ''}`
+      }>
+        <span className="nav-icon">♧</span>
+        Notifications
+      </NavLink>
+
       <div className="sidebar-bottom">
         <div className="admin-profile">
           <div className="avatar">{admin?.fullName.charAt(0).toUpperCase()}</div>

@@ -197,7 +197,7 @@ export default function MiniAppManagement() {
   ).length
 
   const unpublishedCount = apps.filter(
-    (app) => app.status === 'UNPUBLISHED'
+    (app) => app.status === 'INACTIVE'
   ).length
 
   return (

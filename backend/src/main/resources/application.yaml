@@ -33,6 +33,8 @@ server:
 
   # Member 1 - authentication settings
 app:
+  firebase:
+    enabled: ${FIREBASE_ENABLED:false}
   jwt:
     # At least 32 characters. Put the real value in backend/.env (JWT_SECRET=...)
     secret: ${JWT_SECRET}
