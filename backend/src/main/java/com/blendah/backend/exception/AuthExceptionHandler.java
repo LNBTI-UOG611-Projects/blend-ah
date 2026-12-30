@@ -1,6 +1,7 @@
 package com.blendah.backend.exception;
 
 import com.blendah.backend.controller.AdminAuthController;
+import com.blendah.backend.controller.AdminUserController;
 import com.blendah.backend.controller.AuthController;
 import com.blendah.backend.controller.RoleController;
 import com.blendah.backend.controller.UserController;
@@ -22,7 +23,8 @@ import java.util.Map;
     AuthController.class,
     UserController.class,
     AdminAuthController.class,
-    RoleController.class
+    RoleController.class,
+    AdminUserController.class
 })
 public class AuthExceptionHandler {
 

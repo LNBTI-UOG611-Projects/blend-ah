@@ -29,9 +29,11 @@ import java.util.stream.Collectors;
 public class RoleService {
 
     private final RbacRepository rbac;
+    private final PrivilegeGuard guard;
 
-    public RoleService(RbacRepository rbac) {
+    public RoleService(RbacRepository rbac, PrivilegeGuard guard) {
         this.rbac = rbac;
+        this.guard = guard;
     }
 
     public List<PermissionGroupResponse> getPermissionGroups() {
@@ -58,6 +60,7 @@ public class RoleService {
         String name = validName(request);
         String description = validDescription(request);
         Set<String> permissions = validPermissions(request);
+        guard.checkCanGrant(me, permissions);
 
         try {
             int roleId = rbac.insertRole(name, description);
@@ -71,9 +74,11 @@ public class RoleService {
     @Transactional
     public RoleResponse updateRole(AuthUser me, int roleId, RoleRequest request) {
         RoleResponse role = getRole(roleId);
+        guard.checkCanChangeRole(me, role);
         String name = validName(request);
         String description = validDescription(request);
         Set<String> permissions = validPermissions(request);
+        guard.checkCanGrant(me, permissions);
 
         try {
             rbac.updateRole(role.roleId(), name, description);
@@ -87,6 +92,7 @@ public class RoleService {
     @Transactional
     public void deleteRole(AuthUser me, int roleId) {
         RoleResponse role = getRole(roleId);
+        guard.checkCanChangeRole(me, role);
         try {
             rbac.deleteRole(role.roleId());
         } catch (DataIntegrityViolationException e) {
@@ -109,6 +115,7 @@ public class RoleService {
         if (!rbac.lockUser(userId)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "User not found");
         }
+        guard.checkCanManageUser(me, userId);
 
         Map<Integer, RoleResponse> current = byId(rbac.findRolesOfUser(userId));
         Map<Integer, RoleResponse> wanted = byId(
@@ -118,6 +125,12 @@ public class RoleService {
                 .filter(r -> !current.containsKey(r.roleId())).toList();
         List<RoleResponse> removed = current.values().stream()
                 .filter(r -> !wanted.containsKey(r.roleId())).toList();
+
+        added.forEach(r -> guard.checkCanAssignRole(me, r));
+        removed.forEach(r -> guard.checkCanAssignRole(me, r));
+        if (removed.stream().anyMatch(r -> PrivilegeGuard.SUPER_ADMIN.equals(r.name()))) {
+            guard.checkSuperAdminRemains(userId);
+        }
 
         added.forEach(r -> rbac.addUserRole(userId, r.roleId(), me.userId()));
         removed.forEach(r -> rbac.removeUserRole(userId, r.roleId()));

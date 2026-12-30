@@ -2,11 +2,12 @@
 package com.blendah.backend.controller;
 
 import com.blendah.backend.dto.AdminUserResponse;
+import com.blendah.backend.security.AuthUser;
 import com.blendah.backend.service.AdminUserService;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
-import java.util.UUID;
 import java.util.UUID;
 
 @RestController
@@ -30,12 +31,14 @@ public class AdminUserController {
     }
 
     @PatchMapping("/{userId}/deactivate")
-    public AdminUserResponse deactivateUser(@PathVariable UUID userId) {
-        return adminUserService.deactivateUser(userId);
+    public AdminUserResponse deactivateUser(@AuthenticationPrincipal AuthUser me,
+                                            @PathVariable UUID userId) {
+        return adminUserService.deactivateUser(me, userId);
     }
 
     @PatchMapping("/{userId}/activate")
-    public AdminUserResponse activateUser(@PathVariable UUID userId) {
-        return adminUserService.activateUser(userId);
+    public AdminUserResponse activateUser(@AuthenticationPrincipal AuthUser me,
+                                          @PathVariable UUID userId) {
+        return adminUserService.activateUser(me, userId);
     }
 }
