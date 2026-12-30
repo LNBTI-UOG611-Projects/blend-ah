@@ -2,6 +2,7 @@ package com.blendah.backend.exception;
 
 import com.blendah.backend.controller.AdminAuthController;
 import com.blendah.backend.controller.AuthController;
+import com.blendah.backend.controller.RoleController;
 import com.blendah.backend.controller.UserController;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +21,8 @@ import java.util.Map;
 @RestControllerAdvice(assignableTypes = {
     AuthController.class,
     UserController.class,
-    AdminAuthController.class
+    AdminAuthController.class,
+    RoleController.class
 })
 public class AuthExceptionHandler {
 
