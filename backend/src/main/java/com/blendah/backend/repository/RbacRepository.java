@@ -5,6 +5,7 @@ import com.blendah.backend.dto.RoleResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
@@ -124,6 +125,49 @@ public class RbacRepository {
 
     public void removeUserRole(UUID userId, int roleId) {
         jdbc.update("DELETE FROM public.user_roles WHERE user_id = ? AND role_id = ?", userId, roleId);
+    }
+
+    // ---------- Super Admin ----------
+
+    public boolean isSuperAdmin(UUID userId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT EXISTS (SELECT 1 FROM public.user_roles ur
+                           JOIN public.roles r ON r.role_id = ur.role_id
+                           WHERE ur.user_id = ? AND r.name = 'SUPER_ADMIN')
+            """, Boolean.class, userId));
+    }
+
+    public int countActiveSuperAdmins() {
+        return countSuperAdmins("");
+    }
+
+    public int countOtherActiveSuperAdmins(UUID exceptUserId) {
+        return countSuperAdmins(" AND u.user_id <> ?", exceptUserId);
+    }
+
+    private int countSuperAdmins(String extraCondition, Object... args) {
+        Integer count = jdbc.queryForObject("""
+            SELECT COUNT(*) FROM public.users u
+            JOIN public.user_roles ur ON ur.user_id = u.user_id
+            JOIN public.roles r ON r.role_id = ur.role_id
+            WHERE r.name = 'SUPER_ADMIN' AND u.user_status = TRUE
+            """ + extraCondition, Integer.class, args);
+        return count == null ? 0 : count;
+    }
+
+    /** Makes two Super Admins who try to demote each other wait for each other. */
+    public void lockSuperAdminRole() {
+        jdbc.queryForList("SELECT 1 FROM public.roles WHERE name = 'SUPER_ADMIN' FOR UPDATE", Integer.class);
+    }
+
+    @Transactional
+    public void grantSuperAdmin(UUID userId) {
+        jdbc.update("""
+            INSERT INTO public.user_roles (user_id, role_id)
+            SELECT ?, role_id FROM public.roles WHERE name = 'SUPER_ADMIN'
+            ON CONFLICT DO NOTHING
+            """, userId);
+        syncPortalAccess(userId);
     }
 
     /**

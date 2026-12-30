@@ -37,6 +37,9 @@ app:
     # At least 32 characters. Put the real value in backend/.env (JWT_SECRET=...)
     secret: ${JWT_SECRET}
     access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:60}
+  security:
+    # Email of an existing account that becomes the first Super Admin (optional)
+    super-admin-email: ${SUPER_ADMIN_EMAIL:}
   # Member 1 - profile photos (Supabase Storage). Real values go in backend/.env
   supabase:
     url: ${SUPABASE_URL:}

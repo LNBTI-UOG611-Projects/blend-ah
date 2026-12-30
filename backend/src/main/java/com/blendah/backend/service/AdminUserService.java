@@ -2,8 +2,10 @@
 package com.blendah.backend.service;
 
 import com.blendah.backend.dto.AdminUserResponse;
+import com.blendah.backend.security.AuthUser;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
@@ -15,9 +17,11 @@ import java.util.UUID;
 public class AdminUserService {
 
     private final JdbcTemplate jdbcTemplate;
+    private final PrivilegeGuard guard;
 
-    public AdminUserService(JdbcTemplate jdbcTemplate) {
+    public AdminUserService(JdbcTemplate jdbcTemplate, PrivilegeGuard guard) {
         this.jdbcTemplate = jdbcTemplate;
+        this.guard = guard;
     }
 
     private static final String USER_COLUMNS = """
@@ -75,7 +79,11 @@ public class AdminUserService {
     }
 
 
-    public AdminUserResponse deactivateUser(UUID userId) {
+    @Transactional
+    public AdminUserResponse deactivateUser(AuthUser me, UUID userId) {
+
+    guard.checkCanManageUser(me, userId);
+    guard.checkSuperAdminRemains(userId);
 
     int updated = jdbcTemplate.update(
         """
@@ -103,7 +111,10 @@ public class AdminUserService {
     }
 
 
-public AdminUserResponse activateUser(UUID userId) {
+@Transactional
+public AdminUserResponse activateUser(AuthUser me, UUID userId) {
+
+    guard.checkCanManageUser(me, userId);
 
     int updated = jdbcTemplate.update(
         """
